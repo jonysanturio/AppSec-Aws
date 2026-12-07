@@ -1,6 +1,6 @@
-FROM golang:1.23-apline AS builder
+FROM golang:1.25-alpine AS builder
 WORKDIR /src
-COPY god.mod ./
+COPY go.mod ./
 RUN go mod download
 COPY . .
 RUN CGO_ENABLE=0 GOOS=linux go build -ldflags="-s -w" -o /app/server main.go
