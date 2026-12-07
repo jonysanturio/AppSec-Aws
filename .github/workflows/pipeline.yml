@@ -37,7 +37,7 @@ jobs:
         with:
           sarif_file: semgrep.sarif
 
-iac-security:
+  iac-security:
     name: Cloud IaC Security (Checkov)
     runs-on: ubuntu-lastest
     steps: 
@@ -56,7 +56,7 @@ iac-security:
         with:
           sarif_file: checkov.sarif
 
-dast-analysis:
+  dast-analysis:
     name: DAST (OWASP ZAP Baseline)
     runs-on: ubuntu-latest
     needs: [secret-scanning, sast-analysis]
