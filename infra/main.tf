@@ -1,6 +1,6 @@
 # 1. Container Registry con escaneo automático de vulnerabilidades e inmutabilidad
 resource "aws_ecr_repository" "app_repo" {
-  name                 = var.project_name
+  name                 = var.appsec-aws
   image_tag_mutability = "IMMUTABLE"
 
   image_scanning_configuration {
@@ -14,13 +14,13 @@ resource "aws_ecr_repository" "app_repo" {
 
 # 2. CloudWatch Log Group con retención explícita para auditoría
 resource "aws_cloudwatch_log_group" "ecs_logs" {
-  name              = "/ecs/${var.project_name}"
+  name              = "/ecs/${var.appsec-aws}"
   retention_in_days = 90
 }
 
 # 3. Security Group endurecido (solo tráfico interno hacia el puerto de la API)
 resource "aws_security_group" "ecs_service_sg" {
-  name        = "${var.project_name}-ecs-sg"
+  name        = "${var.appsec-aws}-ecs-sg"
   description = "Restrict inbound traffic to port 8080 from internal ALB only"
   vpc_id      = var.vpc_id
 
@@ -55,7 +55,7 @@ data "aws_iam_policy_document" "ecs_assume_role" {
 }
 
 resource "aws_iam_role" "ecs_execution_role" {
-  name               = "${var.project_name}-exec-role"
+  name               = "${var.appsec-aws}-exec-role"
   assume_role_policy = data.aws_iam_policy_document.ecs_assume_role.json
 }
 
@@ -66,7 +66,7 @@ resource "aws_iam_role_policy_attachment" "ecs_execution_policy" {
 
 # 5. ECS Cluster con Container Insights habilitado
 resource "aws_ecs_cluster" "main" {
-  name = "${var.project_name}-cluster"
+  name = "${var.appsec-aws}-cluster"
 
   setting {
     name  = "containerInsights"

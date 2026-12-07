@@ -4,7 +4,7 @@ variable "aws_region" {
   default = "us-east-1"
 }
 
-variable "project-name" {
+variable "appsec-aws" {
   description = "Project identifier"
   type = string
   default = "product-security-api"
