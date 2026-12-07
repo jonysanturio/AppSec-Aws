@@ -1,0 +1,83 @@
+name: AppSec DevSecOps Pipeline
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  secret-scanning:
+    name: Secret Scanning (Gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  sast-analysis:
+    name: SAST (Semgrep)
+    runs-on: ubuntu-latest
+    container:
+      image: semgrep/semgrep
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run Semgrep SAST
+        run: semgrep scan --config=auto --sarif --output=semgrep.sarif ./app
+      - name: Upload SAST results to GitHub Security
+        uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        with:
+          sarif_file: semgrep.sarif
+
+iac-security:
+    name: Cloud IaC Security (Checkov)
+    runs-on: ubuntu-lastest
+    steps: 
+      - uses: actions/checkout@v4
+      - name: Run Checkov IaC Scan
+        uses: bridgecrewio/checkov-action@master
+        with:
+          directory: infra/
+          framework: terraform
+          output_format: cli,sarif
+          output_file_path: console,checkov.sarif
+          soft_fail: true
+      - name: Upload Checkov SARIF to GitHub Security
+        uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        with:
+          sarif_file: checkov.sarif
+
+dast-analysis:
+    name: DAST (OWASP ZAP Baseline)
+    runs-on: ubuntu-latest
+    needs: [secret-scanning, sast-analysis]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build and start target API container
+        run: |
+          docker build -t product-security-api:test ./app
+          docker run -d --name target-api -p 8080:8080 product-security-api:test
+          sleep 3
+          curl -f http://localhost:8080/health
+
+      - name: Run OWASP ZAP API/Baseline Scan
+        uses: zaproxy/action-baseline@v0.12.0
+        with:
+          target: 'http://172.17.0.1:8080/api/v1/vehicles'
+          rules_file_name: ''
+          cmd_options: '-a'
+          allow_issue_writing: false
+
+      - name: Stop container
+        if: always()
+        run: docker stop target-api || true
