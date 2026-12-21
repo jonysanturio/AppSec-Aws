@@ -15,7 +15,7 @@ resource "aws_ecr_repository" "app_repo" {
 # 2. CloudWatch Log Group con retención explícita para auditoría
 resource "aws_cloudwatch_log_group" "ecs_logs" {
   name              = "/ecs/${var.appsec-aws}"
-  retention_in_days = 90
+  retention_in_days = 365
 }
 
 # 3. Security Group endurecido (solo tráfico interno hacia el puerto de la API)

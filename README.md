@@ -15,6 +15,7 @@ Reference architecture demonstrating an end-to-end **Application Security and Cl
   - [`APPSEC_STRATEGY.md`](governance/APPSEC_STRATEGY.md): SDLC integration model, severity-based remediation SLAs, KPIs (MTTR), and regional Security Champions framework.
   - [`THREAT_MODEL.md`](governance/THREAT_MODEL.md): Trust boundaries and STRIDE threat analysis mapped to technical controls.
 
+
 ## Repository Structure
 
 ```text
