@@ -5,7 +5,7 @@ RUN go mod download
 COPY . .
 RUN CGO_ENABLE=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /app/server . 
 
-FROM alpine:3.20
+FROM alpine:3.24
 RUN addgroup -S appgroup && adduser -S appuser -G appgroup
 WORKDIR /app
 COPY --from=builder /app/server .
