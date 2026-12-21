@@ -105,7 +105,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Run Checkov IaC Scan
-        uses: bridgecrewio/checkov-action@6af769058023f4615614ef5304e7c909e8937bda
+        uses: bridgecrewio/checkov-action@172e92467db810283fc976574dcdd08a704bc432
         with:
           directory: infra/
           framework: terraform
