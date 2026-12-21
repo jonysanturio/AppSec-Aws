@@ -86,7 +86,7 @@ jobs:
       - name: Run Semgrep (all findings go to Sithub Code Scanning)
         run: semgrep scan --config=auto --sarif --output=semgrep.sarif ./app
       - name: Upload SAST results to Github Security
-        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c
         if: always()
         with:
           sarif_file: semgrep.sarif
@@ -113,7 +113,7 @@ jobs:
           output_file_path: console,checkov.sarif
           soft_fail: false
       - name: Upload Checkov SARIF to GitHub Security
-        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c
         if: always()
         with:
           sarif_file: checkov.sarif
